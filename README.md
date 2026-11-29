@@ -77,9 +77,9 @@ This project is open-source and available under the [MIT License](LICENSE).
 
 
 
-# ==================================================
-# JENKINS INSTALLATION
-# ==================================================
+==================================================
+JENKINS INSTALLATION
+==================================================
 
 sudo dnf update -y
 sudo dnf install java-21-amazon-corretto -y
@@ -90,7 +90,7 @@ sudo rpm --import https://pkg.jenkins.io/rpm-stable/jenkins.io-2026.key
 sudo dnf install jenkins -y
 sudo dnf install git -y
 
-# Configure Jenkins port 8081
+Configure Jenkins port 8081
 
 sudo mkdir -p /etc/systemd/system/jenkins.service.d
 
@@ -101,14 +101,14 @@ sudo systemctl enable jenkins
 sudo systemctl start jenkins
 sudo systemctl status jenkins
 
-# Press q to exit status
+ Press q to exit status
 
 sudo ss -lntp | grep 8081
 sudo cat /var/lib/jenkins/secrets/initialAdminPassword
 
-# Open http://EC2-PUBLIC-IP:8081
-# Install suggested plugins
-# Create administrator account
+ Open http://EC2-PUBLIC-IP:8081
+Install suggested plugins
+ Create administrator account
 
 For git and jenkins 
 Html file code 
@@ -167,31 +167,31 @@ pipeline {
 
 
 
-# ==================================================
-# Q1: JENKINS PIPELINE - BUILD AND TEST (5 MARKS)
-# ==================================================
+ ==================================================
+ Q1: JENKINS PIPELINE - BUILD AND TEST (5 MARKS)
+ ==================================================
 
-# Create GitHub repository: GLA-paridhi-Portal
-# Create index.html and Jenkinsfile in GitHub
-# Jenkins Dashboard > New Item > Pipeline
-# Enter name: GLA-paridhi-Portal
-# Definition: Pipeline script from SCM
-# SCM: Git
-# Repository URL: Your GitHub repository URL
-# Branch Specifier: */main
-# Script Path: Jenkinsfile
-# Apply > Save > Build Now
-# Verify Checkout, Build, Test and SUCCESS
+ Create GitHub repository: GLA-paridhi-Portal
+Create index.html and Jenkinsfile in GitHub
+ Jenkins Dashboard > New Item > Pipeline
+ Enter name: GLA-paridhi-Portal
+ Definition: Pipeline script from SCM
+ SCM: Git
+ Repository URL: Your GitHub repository URL
+ Branch Specifier: */main
+ Script Path: Jenkinsfile
+ Apply > Save > Build Now
+Verify Checkout, Build, Test and SUCCESS
 
-# If built-in node is offline:
-# Manage Jenkins > Nodes > Configure Monitors
-# If caused by low temp space, set threshold to 100MB
-# Refresh and bring node online
+ If built-in node is offline:
+ Manage Jenkins > Nodes > Configure Monitors
+ If caused by low temp space, set threshold to 100MB
+ Refresh and bring node online
 
 
-# ==================================================
-# Q2: DOCKERFILE AND IMAGE BUILDING (5 MARKS)
-# ==================================================
+==================================================
+ Q2: DOCKERFILE AND IMAGE BUILDING (5 MARKS)
+ ==================================================
 
 sudo dnf install docker -y
 sudo systemctl start docker
@@ -208,13 +208,13 @@ cd ~/GLA-paridhi-Portal
 
 nano index.html
 
-# Paste index.html content
-# Ctrl+O > Enter > Ctrl+X
+Paste index.html content
+Ctrl+O > Enter > Ctrl+X
 
 nano Dockerfile
 
-# Paste Dockerfile content
-# Ctrl+O > Enter > Ctrl+X
+ Paste Dockerfile content
+Ctrl+O > Enter > Ctrl+X
 
 ls
 cat Dockerfile
@@ -223,16 +223,16 @@ docker build -t gla-paridhi-portal .
 docker images
 
 
-# ==================================================
-# Q3: DOCKER CONTAINER MANAGEMENT (10 MARKS)
-# ==================================================
+==================================================
+ Q3: DOCKER CONTAINER MANAGEMENT (10 MARKS)
+ ==================================================
 
 docker run -d --name gla-portal-container -p 8080:80 gla-paridhi-portal
 
 docker ps
 
-# Open http://EC2-PUBLIC-IP:8080
-# Take browser screenshot before stopping container
+ Open http://EC2-PUBLIC-IP:8080
+Take browser screenshot before stopping container
 
 curl http://localhost:8080
 
@@ -243,12 +243,12 @@ docker ps -a
 docker rm gla-portal-container
 docker ps -a
 
-# Do not delete the Docker image
+ Do not delete the Docker image
 
 
-# ==================================================
-# Q4: DOCKER NETWORKING (5 MARKS)
-# ==================================================
+ ==================================================
+ Q4: DOCKER NETWORKING (5 MARKS)
+ ==================================================
 
 docker network create gla-network
 docker network ls
@@ -265,25 +265,25 @@ docker exec gla-client ping -c 4 gla-web
 
 docker exec gla-client wget -qO- http://gla-web
 
-# Take screenshots of successful communication
+Take screenshots of successful communication
 
 
-# ==================================================
-# Q5: KUBERNETES DEPLOYMENT (10 MARKS)
-# ==================================================
+ ==================================================
+ Q5: KUBERNETES DEPLOYMENT (10 MARKS)
+ ==================================================
 
-# Check EC2 resources
+ Check EC2 resources
 
 free -h
 nproc
 df -h
 
-# Stop Jenkins and previous containers to free RAM
+ Stop Jenkins and previous containers to free RAM
 
 sudo systemctl stop jenkins
 docker stop gla-web gla-client
 
-# Install Minikube
+ Install Minikube
 
 cd ~
 
@@ -293,7 +293,7 @@ sudo install minikube-linux-amd64 /usr/local/bin/minikube
 
 minikube version
 
-# Install kubectl
+ Install kubectl
 
 curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
 
@@ -301,7 +301,7 @@ sudo install -m 0755 kubectl /usr/local/bin/kubectl
 
 kubectl version --client
 
-# Start Minikube
+ Start Minikube
 
 minikube start --driver=docker
 
@@ -309,19 +309,19 @@ minikube status
 kubectl cluster-info
 kubectl get nodes
 
-# Load locally created Docker image
+ Load locally created Docker image
 
 docker images
 minikube image load gla-paridhi-portal:latest
 minikube image ls
 
-# Create Kubernetes deployment
+ Create Kubernetes deployment
 
 kubectl create deployment gla-portal-deployment --image=gla-paridhi-portal:latest
 
 kubectl patch deployment gla-portal-deployment -p '{"spec":{"template":{"spec":{"containers":[{"name":"gla-paridhi-portal","imagePullPolicy":"Never"}]}}}}'
 
-# Create two replicas
+ Create two replicas
 
 kubectl scale deployment gla-portal-deployment --replicas=2
 
@@ -330,14 +330,14 @@ kubectl rollout status deployment/gla-portal-deployment
 kubectl get deployments
 kubectl get pods
 
-# Automatically describe the first application pod
+ Automatically describe the first application pod
 
 kubectl describe pod $(kubectl get pods -l app=gla-portal-deployment -o jsonpath='{.items[0].metadata.name}')
 
 
-# ==================================================
-# Q6: KUBERNETES SERVICE AND ACCESS (5 MARKS)
-# ==================================================
+ ==================================================
+Q6: KUBERNETES SERVICE AND ACCESS (5 MARKS)
+ ==================================================
 
 kubectl expose deployment gla-portal-deployment --type=NodePort --port=80
 
@@ -347,22 +347,22 @@ kubectl describe service gla-portal-deployment
 
 minikube service gla-portal-deployment --url
 
-# Automatically use the correct NodePort
+ Automatically use the correct NodePort
 
 curl $(minikube service gla-portal-deployment --url)
 
-# Port forwarding
+ Port forwarding
 
 kubectl port-forward --address 0.0.0.0 service/gla-portal-deployment 8080:80
 
-# KEEP TERMINAL RUNNING
-# DO NOT PRESS CTRL+C
-# Open http://EC2-PUBLIC-IP:8080
-# Take final browser screenshot
+ KEEP TERMINAL RUNNING
+ DO NOT PRESS CTRL+C
+ Open http://EC2-PUBLIC-IP:8080
+ Take final browser screenshot
 
-# ==================================================
-# COMPLETE ASSIGNMENT
-# ==================================================
+==================================================
+ COMPLETE ASSIGNMENT
+==================================================
 
 
 
